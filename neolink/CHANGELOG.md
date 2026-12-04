@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2
+- The SD card list now tells which recording is being copied right now (`active`). Before, every
+  recording waiting in the copy queue was marked as being copied, so a dashboard copying a whole
+  day showed all of them busy and could not tell where the copy was. `downloading` is unchanged
+  (queued or being copied). Shown by Home Dashboard with the Neolink integration that passes
+  `active` on.
+
 ## 0.4.1
 - Talking through the camera's speaker no longer lags and breaks up. The app waited for the
   camera's answer to every 64 ms of sound before sending the next; over 4G that answer takes

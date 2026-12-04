@@ -1,0 +1,86 @@
+From 4068b0180210ac110a37251d5a4fedf8f60f75fd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Witold=20Gre=C5=84?= <witold.gren@gmail.com>
+Date: Fri, 4 Dec 2026 21:14:41 +0100
+Subject: [PATCH] ws: tell which SD card recording is being copied now
+
+The SD card list marked every recording waiting in the copy queue as `downloading`, the one
+being copied as well as the ones behind it, so a dashboard copying a whole day showed all of them
+busy and could not tell where the copy was.
+
+Each recording of `sd_recordings` now also has `active`: true only for the one being copied right
+now (the front of the camera's queue while its copy worker runs). `downloading` is unchanged
+(queued or being copied), so older clients keep working.
+---
+ src/sdcard.rs |  8 ++++++++
+ src/ws/sd.rs  | 16 ++++++++++++++++
+ 2 files changed, 24 insertions(+)
+
+diff --git a/src/sdcard.rs b/src/sdcard.rs
+index e53660a..3f73ef3 100644
+--- a/src/sdcard.rs
++++ b/src/sdcard.rs
+@@ -60,6 +60,14 @@ pub(crate) fn claim(camera: &str) -> bool {
+         .unwrap_or(false)
+ }
+ 
++/// Whether the recordings of `camera` are being copied now
++pub(crate) fn syncing(camera: &str) -> bool {
++    SYNCING
++        .lock()
++        .map(|s| s.as_ref().is_some_and(|set| set.contains(camera)))
++        .unwrap_or(false)
++}
++
+ /// Let the sync of `camera` go
+ pub(crate) fn release(camera: &str) {
+     if let Ok(mut s) = SYNCING.lock() {
+diff --git a/src/ws/sd.rs b/src/ws/sd.rs
+index c7aa2bd..1884e9d 100644
+--- a/src/ws/sd.rs
++++ b/src/ws/sd.rs
+@@ -187,12 +187,18 @@ fn pending(app: &App, name: &str) -> Vec<String> {
+         .unwrap_or_default()
+ }
+ 
++/// The file being copied now: the front of the queue, while its worker runs (the rest wait)
++fn active_file(queued: &[String], copying: bool) -> Option<&String> {
++    queued.first().filter(|_| copying)
++}
++
+ /// The list as the client sees it
+ fn listing(app: &App, name: &str) -> Value {
+     let list = list_of(app, name);
+     let dir = crate::record::camera_dir(name);
+     let thumbs = thumbs_dir(app, name);
+     let queued = pending(app, name);
++    let active = active_file(&queued, sdcard::syncing(name)).cloned();
+     let errors = app
+         .sd
+         .copy_errors
+@@ -212,6 +218,7 @@ fn listing(app: &App, name: &str) -> Value {
+                 "size": v.size,
+                 "local": dir.as_ref().is_some_and(|d| d.join(&file).exists()),
+                 "downloading": queued.contains(&file),
++                "active": active.as_ref() == Some(&file),
+                 "thumbnail": thumbs.as_ref().is_some_and(|t| sdcard::thumbnail_path(t, v).exists()),
+                 "copy_error": errors.get(&file),
+             })
+@@ -660,6 +667,15 @@ mod tests {
+         assert_eq!(back, t);
+     }
+ 
++    #[test]
++    fn only_the_front_of_a_running_queue_is_active() {
++        let queued = vec!["a.mp4".to_string(), "b.mp4".to_string()];
++        assert_eq!(active_file(&queued, true), Some(&"a.mp4".to_string()));
++        // Queued, but no worker copies yet (it waits for the card): nothing active
++        assert_eq!(active_file(&queued, false), None);
++        assert_eq!(active_file(&[], true), None);
++    }
++
+     #[test]
+     fn camera_names_stay_one_folder() {
+         assert_eq!(sanitize("G330"), "G330");
+-- 
+2.54.0 (Apple Git-157)
+
