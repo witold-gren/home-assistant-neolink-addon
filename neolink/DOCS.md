@@ -32,6 +32,21 @@ cameras:
     idle_disconnect: true
 ```
 
+A battery or solar camera on Wi-Fi in your home network (e.g. Argus): give its UID **and** its IP
+address and choose `discovery: local`. The app runs in Home Assistant's Docker network, where the
+discovery broadcast does not reach your home network; with `address` it is sent to the camera
+itself. Keep the camera's IP fixed (a DHCP reservation in the router).
+```yaml
+  - name: Garden
+    uid: 95270000ABCDEFGH
+    address: 192.168.1.50   # the camera's IP; 192.168.1.50:9000 for a camera that takes TCP
+    username: admin
+    password: "…"
+    discovery: local
+    stream: subStream
+    idle_disconnect: true
+```
+
 ## Recorded live views
 Switch **Record live view** on for a camera in the Neolink integration. From then on every live view
 of that camera is written, as it is watched and without transcoding, to Home Assistant's media folder:
@@ -96,6 +111,11 @@ for the camera's answer to every 64 ms of sound before sending more; over 4G (Re
 round trip is longer, so the sound queued up and was cut when the queue overflowed. From 0.4.1 the
 sound goes to the camera as it is spoken (at most 0.3 s ahead), so the delay stays well under a
 second.
+
+**A camera at home is not found: `Trying local discovery`, then `Timed out while waiting for camera reply`**
+— the discovery broadcast does not leave Home Assistant's Docker network. From 0.4.3 add the
+camera's IP as `address` next to its `uid` (see Configuration), with `discovery: local`. Up to 0.4.2
+the field was not in the app's options and was dropped when saving.
 
 **Sync recordings fails with "the download did not finish"** — over 4G a long recording of the main
 stream can take more than the 5 minutes allowed for one file. Choose `sd_stream: sub`, or copy only

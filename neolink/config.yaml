@@ -1,5 +1,5 @@
 name: Neolink (Reolink battery & 4G cameras)
-version: "0.4.2"
+version: "0.4.3"
 slug: neolink
 description: Bridge for Reolink cameras without a local API (battery, 4G LTE) with a WebSocket API for the Neolink integration.
 url: https://github.com/witold-gren/home-assistant-neolink-addon
@@ -49,6 +49,7 @@ schema:
   cameras:
     - name: match(^[A-Za-z0-9_]+$)
       uid: str
+      address: str?
       username: str
       password: password
       discovery: list(cellular|relay|map|remote|local)

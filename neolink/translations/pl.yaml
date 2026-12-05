@@ -26,8 +26,9 @@ configuration:
   cameras:
     name: Kamery
     description: >-
-      name (litery, cyfry, _; część adresu RTSP), uid (16 znaków od 9527), username (zwykle admin),
-      password (hasło URZĄDZENIA z aplikacji Reolink), discovery (cellular dla 4G), stream
+      name (litery, cyfry, _; część adresu RTSP), uid (16 znaków od 9527), address (IP kamery w sieci
+      domowej, dla discovery local), username (zwykle admin),
+      password (hasło URZĄDZENIA z aplikacji Reolink), discovery (cellular dla 4G, local dla kamery w domu), stream
       (subStream oszczędza dane), idle_disconnect (rozłączaj w bezczynności).
 network:
   8554/tcp: RTSP (obraz z kamer, z hasłem)

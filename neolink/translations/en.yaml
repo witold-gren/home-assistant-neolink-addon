@@ -26,8 +26,9 @@ configuration:
   cameras:
     name: Cameras
     description: >-
-      name, uid (16 chars, starts with 9527), username, device password, discovery (cellular for
-      LTE), stream, idle_disconnect.
+      name, uid (16 chars, starts with 9527), address (the camera's IP in the home network, for
+      discovery local), username, device password, discovery (cellular for LTE, local for a camera
+      at home), stream, idle_disconnect.
 network:
   8554/tcp: RTSP (camera video, password protected)
   3002/tcp: WebSocket API (HA network only by default)
