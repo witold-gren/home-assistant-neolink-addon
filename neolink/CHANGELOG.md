@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+- A camera in the home network (a battery or solar Wi-Fi camera such as the Argus) can be given
+  its IP address: `address` next to `uid`, with `discovery: local`. The app runs in Home
+  Assistant's Docker network, where the local discovery broadcast never reached the camera
+  (`Timed out while waiting for camera reply`); with an address the discovery goes to the camera
+  itself. The field was missing from the app's options, so it was dropped when saving.
+
 ## 0.4.2
 - The SD card list now tells which recording is being copied right now (`active`). Before, every
   recording waiting in the copy queue was marked as being copied, so a dashboard copying a whole

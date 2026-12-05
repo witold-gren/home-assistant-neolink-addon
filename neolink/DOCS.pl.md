@@ -32,6 +32,21 @@ cameras:
     idle_disconnect: true
 ```
 
+Kamera na baterii lub solarna przez Wi-Fi w sieci domowej (np. Argus): podaj jej UID **i** adres IP
+oraz wybierz `discovery: local`. Aplikacja działa w sieci Dockera Home Assistanta, do której
+rozgłoszenie wykrywania nie dociera z sieci domowej; z `address` wykrywanie idzie prosto do kamery.
+Ustaw kamerze stały adres IP (rezerwacja DHCP w routerze).
+```yaml
+  - name: Garden
+    uid: 95270000ABCDEFGH
+    address: 192.168.1.50   # IP kamery; 192.168.1.50:9000 dla kamery przyjmującej TCP
+    username: admin
+    password: "…"
+    discovery: local
+    stream: subStream
+    idle_disconnect: true
+```
+
 ## Nagrywanie podglądu
 Włącz dla kamery przełącznik **Nagrywaj podgląd** w integracji Neolink. Od tej chwili każdy podgląd
 tej kamery jest zapisywany w trakcie oglądania, bez przekodowania, w folderze mediów Home Assistant:
@@ -98,6 +113,11 @@ czekała na odpowiedź kamery po każdych 64 ms dźwięku, zanim wysłała kolej
 Reolink) ta odpowiedź trwa dłużej, więc dźwięk ustawiał się w kolejce i był ucinany, gdy kolejka się
 przepełniła. Od 0.4.1 dźwięk idzie do kamery na bieżąco (najwyżej 0,3 s do przodu), więc opóźnienie
 zostaje wyraźnie poniżej sekundy.
+
+**Kamera w domu nie jest znajdowana: `Trying local discovery`, potem `Timed out while waiting for camera reply`**
+— rozgłoszenie wykrywania nie wychodzi poza sieć Dockera Home Assistanta. Od 0.4.3 dodaj IP kamery
+jako `address` obok `uid` (patrz Konfiguracja), z `discovery: local`. Do wersji 0.4.2 tego pola nie
+było w opcjach aplikacji i znikało przy zapisie.
 
 **Synchronizacja kończy się błędem „the download did not finish”** — przez 4G długie nagranie
 głównego strumienia może trwać dłużej niż 5 minut przewidzianych na jeden plik. Wybierz

@@ -45,7 +45,11 @@ jq -r --argjson push "$(jq '.push' "${OPTIONS}")" --arg token "${WS_TOKEN}" --ar
       "name = \(.name | s)",
       "username = \(.username | s)",
       "password = \(.password | s)",
-      "uid = \(.uid | s)",
+      (if (.uid // "") != "" then "uid = \(.uid | s)" else empty end),
+      # A camera in the home network: its IP (optionally :port). The app runs in the Docker
+      # network of Home Assistant, where a discovery broadcast does not reach the home network;
+      # with an address the discovery is sent to the camera itself.
+      (if (.address // "") != "" then "address = \(.address | s)" else empty end),
       "discovery = \(.discovery | s)",
       "stream = \(.stream | s)",
       "idle_disconnect = \(.idle_disconnect)",
